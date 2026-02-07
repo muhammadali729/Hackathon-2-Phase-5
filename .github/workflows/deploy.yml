@@ -1,0 +1,53 @@
+name: Deploy to Vercel and Hugging Face
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v3
+      with:
+        node-version: '18'
+
+    - name: Install Vercel CLI
+      run: npm install -g vercel
+
+    - name: Deploy Frontend to Vercel
+      env:
+        VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      run: |
+        cd frontend
+        vercel --token $VERCEL_TOKEN --scope $VERCEL_ORG_ID --prod --cwd .
+
+    - name: Deploy Backend to Hugging Face
+      env:
+        HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        HF_REPO_ID: ${{ secrets.HF_REPO_ID }}
+      run: |
+        # Clone the Hugging Face Space repository
+        git clone https://oauth2:${HF_TOKEN}@huggingface.co/spaces/${HF_REPO_ID} hf-space
+        cd hf-space
+
+        # Copy backend files
+        cp -r ../backend/* .
+
+        # Copy deployment files
+        cp ../Dockerfile.backend Dockerfile
+        cp ../backend/requirements_hf.txt requirements.txt
+
+        # Commit and push to Hugging Face
+        git config --global user.email "deployment@github-actions.com"
+        git config --global user.name "GitHub Actions"
+        git add .
+        git commit -m "Deploy backend via GitHub Actions"
+        git push origin main

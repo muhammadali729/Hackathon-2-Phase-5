@@ -1,0 +1,37 @@
+# space.yaml
+title: "Todo API Backend"
+emoji: 📝
+color: blue
+sdk: docker
+python_version: "3.11"
+hardware:
+  cpu: 1
+  memory: 16GiB
+  storage: 1GiB
+
+src: https://github.com/BinteRazi/Advanced-Cloud-Deployment
+
+# Description of the application
+description: |
+  Event-driven Todo Application with AI integration using Dapr and FastAPI
+
+# Tags for categorization
+tags:
+  - todo
+  - fastapi
+  - dapr
+  - event-driven
+  - ai
+  - python
+
+# License information
+license: mit
+
+# Model card information
+model:
+  name: "todo-api-backend"
+  author: "BinteRazi"
+  tags:
+    - api
+    - backend
+    - todo
